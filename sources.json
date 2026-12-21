@@ -1,0 +1,8 @@
+[
+  {"id":"city-free","name":"문경시청","board":"자유게시판","url":"https://www.gbmg.go.kr/portal/bbs/list.do?mId=0304010000&ptIdx=23","adapter":"city","enabled":true},
+  {"id":"city-promo","name":"문경시청","board":"시민홍보게시판","url":"https://www.gbmg.go.kr/portal/bbs/list.do?mId=0304020000&ptIdx=24","adapter":"city","enabled":true,"promo":true},
+  {"id":"learning","name":"문경시 평생학습관","board":"자유게시판","url":"https://www.gbmg.go.kr/edu/bbs/list.do?mId=0404000000&ptIdx=216","adapter":"city","enabled":true},
+  {"id":"council","name":"문경시의회","board":"자유게시판","url":"https://council.gbmg.go.kr/kr/freeBBS.do","adapter":"council","enabled":true},
+  {"id":"tourism-voice","name":"문경관광진흥공단","board":"고객의 소리","url":"https://www.mgtpcr.or.kr/web/board.do?menuIdx=414","adapter":"tourism","enabled":true},
+  {"id":"tourism-free","name":"문경관광진흥공단","board":"자유게시판","url":"https://www.mgtpcr.or.kr/web/board.do?menuIdx=341","adapter":"tourism","enabled":false,"note":"로그인 필요 — 수집 제외"}
+]
