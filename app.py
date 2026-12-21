@@ -1,4 +1,7 @@
 """Local-first monitoring dashboard. Python 3.10+, no third-party packages."""
+import base64
+import hashlib
+import re
 import csv
 import io
 import json
@@ -106,7 +109,14 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control","no-store")
         self.send_header("X-Content-Type-Options","nosniff")
         self.send_header("Referrer-Policy","no-referrer")
-        self.send_header("Content-Security-Policy","default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        csp="default-src 'self'; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+        if content_type.startswith("text/html"):
+            for tag,directive in ((b"style","style-src"),(b"script","script-src")):
+                match=re.search(b"<"+tag+b">(.*?)</"+tag+b">",data,re.S)
+                if match:
+                    digest=base64.b64encode(hashlib.sha256(match.group(1)).digest()).decode()
+                    csp=csp.replace(directive+" 'self'",directive+" 'self' 'sha256-"+digest+"'")
+        self.send_header("Content-Security-Policy",csp)
         for k,v in (headers or {}).items(): self.send_header(k,v)
         self.end_headers()
         self.wfile.write(data)
@@ -114,6 +124,8 @@ class Handler(BaseHTTPRequestHandler):
         self.respond(json.dumps(obj,ensure_ascii=False).encode(),"application/json; charset=utf-8",status)
     def do_GET(self):
         path=urlsplit(self.path).path
+        if path in ("/","/index.html"):
+            return self.respond((ROOT/"index.html").read_bytes(),"text/html; charset=utf-8")
         static={"/":("index.html","text/html"),"/style.css":("style.css","text/css"),"/app.js":("app.js","application/javascript")}
         if path in static:
             file,ctype=static[path]
